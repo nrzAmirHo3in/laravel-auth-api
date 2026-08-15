@@ -16,14 +16,13 @@ class VerificationCodeMail extends Mailable
     public function __construct(
         public User $user,
         public string $code,
+        public string $locale = 'fa',
     ) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('messages.verification_email_subject', [
-                'app' => config('app.name'),
-            ]),
+            subject: __('emails.verification.title'),
         );
     }
 

@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Mail;
 
 class EmailVerificationController extends Controller
 {
-    private const CODE_TTL_MINUTES       = 60;
-    private const MAX_ATTEMPTS           = 5;
+    private const CODE_TTL_MINUTES = 60;
+    private const MAX_ATTEMPTS = 5;
     private const RESEND_COOLDOWN_SECONDS = 60;
 
     public function sendCode(Request $request): JsonResponse
@@ -42,12 +42,14 @@ class EmailVerificationController extends Controller
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         EmailVerificationCode::create([
-            'user_id'    => $user->id,
-            'code'       => hash('sha256', $code),
+            'user_id' => $user->id,
+            'code' => hash('sha256', $code),
             'expires_at' => now()->addMinutes(self::CODE_TTL_MINUTES),
         ]);
 
-        Mail::to($user->email)->send(new VerificationCodeMail($user, $code));
+        Mail::to($user->email)->send(
+            new VerificationCodeMail($user, $code, app()->getLocale())
+        );
 
         Cache::put($cooldownKey, true, self::RESEND_COOLDOWN_SECONDS);
 
@@ -71,7 +73,7 @@ class EmailVerificationController extends Controller
             ->latest('id')
             ->first();
 
-        if (! $otp) {
+        if (!$otp) {
             return (new MessageResource(__('messages.code_not_found')))
                 ->response()
                 ->setStatusCode(404);
@@ -93,7 +95,7 @@ class EmailVerificationController extends Controller
                 ->setStatusCode(429);
         }
 
-        if (! hash_equals($otp->code, hash('sha256', $request->input('code')))) {
+        if (!hash_equals($otp->code, hash('sha256', $request->input('code')))) {
             $otp->increment('attempts');
             $remaining = self::MAX_ATTEMPTS - $otp->attempts;
 
