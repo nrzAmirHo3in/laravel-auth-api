@@ -13,7 +13,8 @@ A RESTful API built with **Laravel 13** and **Sanctum** that includes user authe
 - [Configuration](#configuration)
 - [Running the Project](#running-the-project)
 - [API Documentation](#api-documentation)
-
+- [Endpoints Summary](#endpoints-summary)
+- [Localization (Multi-language Support)](#localization-multi-language-support)
 ---
 
 ## Features
@@ -639,20 +640,131 @@ curl -X POST http://localhost:8000/api/v1/email-verification/verify \
 
 ---
 
-## Email Verification Flow
+## Localization (Multi-language Support)
 
+The API supports **English** and **Persian (Farsi)** responses.
+You can control the response language in three ways:
+
+### 1. Via `Accept-Language` Header (Recommended)
+
+Set the `Accept-Language` header in your request to get responses in your preferred language.
+
+**Example — English response:**
+
+```bash
+curl -X POST http://localhost:8000/api/v1/register \
+  -H "Accept: application/json" \
+  -H "Accept-Language: en" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John",
+    "email": "john@example.com",
+    "password": "secret123",
+    "password_confirmation": "secret123"
+  }'
 ```
-┌─────────────┐     ┌──────────────────────┐     ┌─────────────────┐
-│   Register   │────▶│  Send OTP Code       │────▶│  Verify Code    │
-│   / Login    │     │  /email-verification │     │  /email-verification│
-└─────────────┘     │  /send               │     │  /verify         │
-                    └──────────────────────┘     └─────────────────┘
-                            │                            │
-                            ▼                            ▼
-                     ┌─────────────┐            ┌──────────────┐
-                     │ 60s cooldown │            │ email_verified│
-                     │ 60min expiry │            │ = true        │
-                     └─────────────┘            └──────────────┘
+
+Response:
+```json
+{
+  "message": "Registered successfully."
+}
+```
+
+**Example — Persian response:**
+
+```bash
+curl -X POST http://localhost:8000/api/v1/register \
+  -H "Accept: application/json" \
+  -H "Accept-Language: fa" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "علی",
+    "email": "ali@example.com",
+    "password": "secret123",
+    "password_confirmation": "secret123"
+  }'
+```
+
+Response:
+```json
+{
+  "message": "ثبت‌نام با موفقیت انجام شد."
+}
+```
+
+---
+
+### 2. Via `locale` Query Parameter
+
+You can also pass the language as a query parameter.
+
+**Example:**
+
+```bash
+# English
+GET http://localhost:8000/api/v1/profile?locale=en
+
+# Persian
+GET http://localhost:8000/api/v1/profile?locale=fa
+```
+
+**Validation error example with `locale=fa`:**
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/register?locale=fa" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "",
+    "email": "invalid-email",
+    "password": "123"
+  }'
+```
+
+Response:
+```json
+{
+  "message": "نام الزامی است.",
+  "errors": {
+    "name": [
+      "نام الزامی است."
+    ],
+    "email": [
+      "ایمیل وارد شده معتبر نیست."
+    ],
+    "password": [
+      "رمز عبور باید حداقل ۸ کاراکتر باشد."
+    ]
+  }
+}
+```
+
+---
+
+### 3. Default via `APP_LOCALE`
+
+If no header or query parameter is provided, the language defaults to the value of `APP_LOCALE` in your `.env` file.
+
+```env
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+```
+
+### Priority Order
+
+| Priority | Source | Example |
+|---|---|---|
+| 1️⃣ | `Accept-Language` header | `Accept-Language: fa` |
+| 2️⃣ | `locale` query parameter | `?locale=fa` |
+| 3️⃣ | `APP_LOCALE` in `.env` | `APP_LOCALE=en` |
+
+### Supported Locales
+
+| Code | Language |
+|---|---|
+| `en` | English |
+| `fa` | Persian (فارسی) |
 ```
 
 ---
