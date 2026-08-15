@@ -765,7 +765,6 @@ APP_FALLBACK_LOCALE=en
 |---|---|
 | `en` | English |
 | `fa` | Persian (فارسی) |
-```
 
 ---
 
